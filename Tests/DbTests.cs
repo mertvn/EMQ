@@ -1472,6 +1472,74 @@ order by ms.id
         Assert.That(songs.Any());
     }
 
+    [Test, Explicit]
+    public async Task Test_GetRandomSongs_lunameower()
+    {
+        string code =
+            "EJh1GIgnWAKCAcwEGgAiAggAIgQIARABIgIIAiICCAMiAggEIgIIBSoECAESACoECAISACoECAMSACoGCAQSAggoKgUI2AQSACoFCIkGEgAyBAgBEAEyBAgCEAEyBAgDEAEyBAgEEAEyAwjYBDoECAAQAToECAEQAToECAIQAToECAMQAToECAQQAToECAUQAUIDCIJhSgQIttYCUGRY6AdgZGjoB3iowwGgAWSoAegHsAFkuAHoB8IBBggAEgIIKMIBBAgBEgDCAQQIAhIA0gEECAEQANIBBAgCEADSAQQIBBAA0gEECAgQANoBBAgBEADaAQQIAhAA2gEECAgQANoBBAgQEADqAQQIARAB6gECCALqAQIIA+oBAggE6gECCAXqAQIIRvIBMQokCLIgEh1GTE9XRVJTIC1MZSB2b2x1bWUgc3VyIMOpdMOpLRoAEP///////////wHyATEKJAiNJRIdRkxPV0VSUyAtTGUgdm9sdW1lIHN1ciBoaXZlci0aABD///////////8B8gE1CigImx8SIUZMT1dFUlMgLUxlIHZvbHVtZSBzdXIgcHJpbnRlbXBzLRoAEP///////////wHyATMKJgioIxIfRkxPV0VSUyAtTGUgdm9sdW1lIHN1ciBhdXRvbW5lLRoAEP///////////wGSAgQIABABkgIECAEQAZICBAgCEAGSAgQIAxABqgIGCAASAhBkqgIGCAESAhBkqgIGCAISAhBkqgIGCAQSAhBkqgIGCAUSAhBkqgIGCAYSAhBkqgIGCAcSAhBkiAECuAEJwgEECAAQAcIBAggBwgECCALCAQIIA8IBAggEwgECCAXCAQIIBsIBAggHwgECCAjCAQIICcIBAggKygECCADKAQIIAcoBAggCmgIECAAQAZoCBAgBEAGaAgQIAxABmgIECAQQAZoCAggFmgIECAYQAQ==";
+        var quizSettings = code.DeserializeFromBase64String_PB<QuizSettings>();
+
+        PlayerVndbInfo vndbInfo = new()
+        {
+            VndbId = "u230101",
+            VndbApiToken = "",
+            Labels = new List<Label>
+            {
+                new()
+                {
+                    Id = 1,
+                    Kind = LabelKind.Include
+                },
+                new()
+                {
+                    Id = 2,
+                    Kind = LabelKind.Include
+                },
+                new()
+                {
+                    Id = 3,
+                    Kind = LabelKind.Include
+                },
+            }
+        };
+
+        var labels = await VndbMethods.GrabPlayerVNsFromVndb(vndbInfo);
+        var mIds = (await DbManager.FindMusicIdsByLabels(labels, SongSourceSongTypeMode.BGM)).ToList();
+
+        int n = 50;
+        Dictionary<string, int> dict = new();
+        for (int i = 0; i < n; i++)
+        {
+            var songs = await DbManager.GetRandomSongs(quizSettings.NumSongs, quizSettings.Duplicates,
+                filters: quizSettings.Filters, validMids: mIds);
+            foreach (Song song in songs)
+            {
+                foreach (SongSource source in song.Sources)
+                {
+                    if (source.Id is 546 or 590 or 2496 or 4381 or 6161 or 6222 or 6160 or 6217 or 6214)
+                    {
+                        string str = source.ToString();
+                        if (!dict.TryGetValue(str, out int _))
+                        {
+                            dict[str] = 0;
+                        }
+
+                        dict[str] += 1;
+                    }
+                }
+            }
+        }
+
+        int total = n * quizSettings.NumSongs;
+        Console.WriteLine($"Simulating {n} quizzes ({quizSettings.NumSongs} songs each) with settings code: {code}");
+        foreach ((string key, int value) in dict)
+        {
+            Console.WriteLine($"{key}: {value}");
+        }
+
+        Console.WriteLine($"Got {(float)total / dict.Sum(x => x.Value)} desired songs per quiz");
+    }
+
     [Test]
     public async Task Test_GetPublicUserInfoSongs()
     {
