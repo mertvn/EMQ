@@ -153,6 +153,11 @@
         Leave
     </button>
 
+    @if (Room != null && Room.QuizSettings.GamemodeKind == GamemodeKind.Radio)
+    {
+        <button type="button" class="btn btn-secondary" @onclick="@(() => controls = !controls)">Toggle controls</button>
+    }
+
     @if (ClientState.Session?.Player != null)
     {
         <div style="display: inline-block;">
@@ -364,16 +369,16 @@
             }
 
             <video src="@(video1Src)"
-                   id="video1" autoplay
+                   id="video1" autoplay controls="@controls"
                    style="background: black; display: @UiHelpers.Bool2Display(VisibleVideoElementId == "video1"); width: @widthStr; height: @heightStr;">
             </video>
 
             <video src="@(video2Src)"
-                   id="video2" autoplay
+                   id="video2" autoplay controls="@controls"
                    style="background: black; display: @UiHelpers.Bool2Display(VisibleVideoElementId == "video2"); width: @widthStr; height: @heightStr;">
             </video>
 
-            @if (PageState.VideoPlayerVisibility && _currentSong is not null && (!_currentSong.Links.FirstOrDefault()?.Url.IsVideoLink() ?? false))
+            @if (PageState.VideoPlayerVisibility && _currentSong is not null && (!_currentSong.Links.FirstOrDefault()?.Url.IsVideoLink() ?? false) && !controls)
             {
                 @if (ClientState.Preferences.ShowVndbCovers && !string.IsNullOrEmpty(_currentSong.CoverUrl))
                 {

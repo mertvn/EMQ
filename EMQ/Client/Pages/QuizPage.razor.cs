@@ -227,6 +227,8 @@ public partial class QuizPage
 
     private bool IsInitialized { get; set; }
 
+    private bool controls;
+
     protected override async Task OnInitializedAsync()
     {
         // Console.WriteLine(
