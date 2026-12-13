@@ -148,6 +148,52 @@
         }
     };
 
+    function positionQuizSpotlight(stage) {
+        const card = stage?.closest(".spotlighted-player");
+        const roster = card?.closest("#playersDiv");
+        const guess = card?.querySelector(".playerGuessDiv");
+        const reveal = stage?.getAnimations()[0];
+        if (!roster || !guess || !reveal) return;
+
+        // Reveal the whole card, including multi-line guesses above the avatar.
+        const originalLeft = roster.scrollLeft;
+        const originalTop = window.scrollY;
+        card.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+        const shownLeft = roster.scrollLeft;
+        const shownTop = window.scrollY;
+
+        function aim() {
+            const rect = card.getBoundingClientRect();
+            const answer = guess.getBoundingClientRect();
+            stage.style.setProperty("--x", rect.left + rect.width / 2 + "px");
+            stage.style.setProperty("--y", rect.top + rect.height / 2 + "px");
+            stage.style.setProperty("--bottom", rect.bottom + "px");
+            stage.style.setProperty("--guess-origin", `${answer.left}px ${answer.top}px`);
+            stage.style.setProperty("--guess-width", answer.width + "px");
+            stage.style.setProperty("--guess-height", answer.height + "px");
+        }
+
+        function finish() {
+            window.removeEventListener("scroll", aim, true);
+            window.removeEventListener("resize", aim);
+            // A skipped round can shrink the roster or page and clamp its scroll position.
+            // Restore the previous view unless the user has scrolled it themselves.
+            const maxLeft = roster.scrollWidth - roster.clientWidth;
+            const maxTop = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            if (shownLeft !== originalLeft && roster.scrollLeft === Math.min(shownLeft, maxLeft)) {
+                roster.scrollLeft = originalLeft;
+            }
+            if (shownTop !== originalTop && window.scrollY === Math.min(shownTop, maxTop)) {
+                window.scrollTo({ top: originalTop, behavior: "instant" });
+            }
+        }
+
+        aim();
+        window.addEventListener("scroll", aim, true);
+        window.addEventListener("resize", aim);
+        reveal.finished.then(finish, finish);
+    }
+
     function addQuizPageEventListeners() {
         addBeforeUnload();
 
@@ -403,6 +449,8 @@
         };
 
         const resizeAll = () => {
+            // A queued resize can outlive the guess when the next round replaces it.
+            if (!element.isConnected) return;
             const { elements, list } = getRelatedElements();
             let low = minFontSize;
             let high = maxFontSize;

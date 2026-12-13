@@ -1,0 +1,27 @@
+@inject IJSRuntime JS
+
+<span class="spotlight-label" role="status">
+    <span class="erig" aria-hidden="true" data-label="@Label">@Label</span>
+    <span class="visually-hidden">@Username was the only player to answer correctly.</span>
+</span>
+
+<div class="spotlight" aria-hidden="true" @ref="_stage">
+    <div class="beam"></div>
+    <div class="pool"></div>
+</div>
+
+@code {
+    private const string Label = "ERIG!";
+
+    [Parameter, EditorRequired] public string Username { get; set; } = "";
+
+    private ElementReference _stage;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("positionQuizSpotlight", _stage);
+        }
+    }
+}

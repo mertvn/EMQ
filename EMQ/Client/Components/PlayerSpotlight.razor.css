@@ -1,0 +1,157 @@
+.spotlight-label, .spotlight {
+    animation: spotlight-reveal 1.9s ease-in-out both;
+}
+
+.spotlight-label {
+    position: absolute;
+    top: 21px;
+    right: 11px;
+    transform: rotate(24deg);
+    pointer-events: none;
+    user-select: none;
+}
+
+.erig {
+    display: block;
+    transform: skewX(-10deg);
+    font: 1000 27px/1 "Arial Black", "Segoe UI Black", system-ui, sans-serif;
+    color: #221136;
+    -webkit-text-stroke: 3.5px #221136;
+    text-shadow: 0 2px #130924, 0 3px 4px #13092499;
+}
+
+/* Layer the gradient over the outline so the stroke doesn't thin the letters. */
+.erig::after {
+    content: attr(data-label);
+    position: absolute;
+    inset: 0;
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+    background: linear-gradient(115deg, transparent 44%, #fff 50%, transparent 56%) 100% 0 / 250% 100%,
+                linear-gradient(#fff9 12%, transparent 48%, #49145830 49%, transparent 75%),
+                linear-gradient(105deg, #ff5d9b 6%, #ff9145 22%, #fff16a 37%, #78ff93 52%, #44efff 65%, #9593ff 80%, #ff7cff 95%);
+    background-clip: text;
+    color: transparent;
+}
+
+.spotlight-label::before, .spotlight-label::after {
+    content: "✦";
+    position: absolute;
+    z-index: 1;
+    line-height: 1;
+    color: #ffda46;
+    text-shadow: 0 0 4px #ffd959, 0 0 8px #ff992b;
+    animation: erig-twinkle .75s ease-in-out 4 alternate;
+}
+
+.spotlight-label::before { left: 3px; top: -4px; font-size: 12px; }
+.spotlight-label::after { right: -6px; bottom: -1px; font-size: 11px; animation-delay: -.75s; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .erig { animation: erig-pop .48s ease-out; }
+    .erig::after { animation: erig-shine .85s ease-in-out .25s; }
+    .spotlight-label::before, .spotlight-label::after { --sparkle-peak: rotate(35deg) scale(1.55); }
+}
+
+@keyframes erig-twinkle {
+    from { opacity: .5; }
+    to { color: #fffbd1; transform: var(--sparkle-peak, none); }
+}
+
+@keyframes erig-pop {
+    from { rotate: -12deg; scale: .35; }
+    60% { rotate: 3deg; scale: 1.12; }
+}
+
+@keyframes erig-shine {
+    to { background-position: 0 0; }
+}
+
+.spotlight {
+    --source: clamp(27%, 50% + 50vw - var(--x), 73%);
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    background: radial-gradient(ellipse 230px 260px at var(--x) var(--y), #e199416b, transparent),
+                radial-gradient(ellipse 58vmax 48vmax at var(--x) var(--y), #141122ce, #070819c4 55%, #02030cde);
+    /* Leave the original guess display untouched and fade the light in over the avatar. */
+    mask: linear-gradient(black, black),
+          linear-gradient(black var(--guess-height), transparent) var(--guess-origin) /
+              var(--guess-width) calc(var(--guess-height) + 48px) no-repeat;
+    mask-composite: exclude;
+}
+
+.beam, .spotlight::before {
+    position: absolute;
+    top: 0;
+    left: var(--x);
+    width: 370px;
+    height: calc(var(--bottom) + 10px);
+    transform: translateX(-50%);
+    mask-image: linear-gradient(black 89%, transparent);
+}
+
+.beam {
+    filter: blur(7px);
+}
+
+.beam::before, .spotlight::before {
+    clip-path: polygon(calc(var(--source) - 7%) 0, calc(var(--source) + 7%) 0, 100% 100%, 0 100%);
+}
+
+.spotlight::before {
+    content: "";
+    background: radial-gradient(circle, #fff8cab0 1px, transparent 2px) 0 0 / 87px 114px,
+                radial-gradient(circle, #fff8ca80 1px, transparent 2px) 0 0 / 115px 77px,
+                radial-gradient(circle, #fff8cac0 1px, transparent 3px) 0 0 / 138px 213px;
+    animation: spotlight-dust 1.9s ease-out;
+}
+
+.beam::before, .beam::after {
+    content: "";
+    position: absolute;
+    inset: -12px 0 0;
+    background: linear-gradient(#fff8cbdb, #ffdc823d 40%, #ffc65766);
+    transform-origin: var(--source) 0;
+    animation: spotlight-focus .42s ease-out;
+}
+
+.beam::after {
+    clip-path: polygon(calc(var(--source) - 3%) 0, calc(var(--source) + 3%) 0, 74% 100%, 19% 100%);
+    opacity: .45;
+}
+
+.pool {
+    position: absolute;
+    top: var(--bottom);
+    left: var(--x);
+    width: 440px;
+    height: 54px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse closest-side, #fff3be, #ffce60ba 35%, #ffbd4823 72%, transparent);
+}
+
+@keyframes spotlight-reveal {
+    0%, 100% { opacity: 0; visibility: hidden; }
+    13%, 71% { opacity: 1; visibility: visible; }
+}
+
+@keyframes spotlight-focus {
+    from { transform: scaleX(.18); }
+}
+
+@keyframes spotlight-dust {
+    from { transform: translate(-50%, 5%); opacity: 0; }
+    35% { opacity: 1; }
+    to { transform: translate(-48%, -4%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* Keep the timed fade so the spotlight still appears and releases the roster. */
+    .spotlight::before, .beam::before, .beam::after {
+        animation: none;
+    }
+}

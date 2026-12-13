@@ -248,6 +248,12 @@ a, .btn-link {
     backface-visibility: hidden;
 }
 
+/* Keep the existing guess, avatar and score above the spotlight's dimming layer. */
+.spotlighted-player {
+    z-index: 3100;
+    scroll-margin: 8px;
+}
+
 .spoiler {
     background-color: currentColor;
     border-radius: 3px;

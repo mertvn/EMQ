@@ -221,6 +221,8 @@ public partial class QuizPage
 
     private int EnabledGuessKindCount { get; set; } = 1;
 
+    private int? _spotlightPlayerId;
+
     public bool IsDuca => (_currentSong?.IsDuca ?? false) || (_nextSong?.IsDuca ?? false);
 
     private int? _pendingVideoSwapIndex;
@@ -561,6 +563,7 @@ public partial class QuizPage
             if (Room.Quiz.QuizState.Phase != QuizPhaseKind.Results)
             {
                 PageState.VideoPlayerVisibility = false;
+                _spotlightPlayerId = null;
             }
 
             PageState.Countdown = Room.Quiz.QuizState.RemainingMs;
@@ -826,6 +829,8 @@ public partial class QuizPage
                     PageState.ProgressDivisor = Room!.QuizSettings.ResultsMs;
                 }
 
+                // Snapshot the verdict once. Joins and departures during results must not create a new winner.
+                _spotlightPlayerId = GetSpotlightPlayerId(Room!);
                 PageState.VideoPlayerVisibility = true;
                 StateHasChanged();
 
@@ -865,6 +870,21 @@ public partial class QuizPage
             default:
                 throw new ArgumentOutOfRangeException();
         }
+    }
+
+    private static int? GetSpotlightPlayerId(Room room)
+    {
+        if (room.QuizSettings.GamemodeKind == GamemodeKind.Radio || room.Players.Count < 2)
+        {
+            return null;
+        }
+
+        var correctPlayers = room.Players
+            .Where(p => p.PlayerStatus == PlayerStatus.Correct)
+            .Take(2)
+            .ToArray();
+
+        return correctPlayers.Length == 1 ? correctPlayers[0].Id : null;
     }
 
     private async void OnTimedEvent(object? sender, ElapsedEventArgs e)

@@ -249,6 +249,9 @@ public class PlayerPreferences
 
     [Required]
     public bool IsCompactEditingUi { get; set; } = false;
+
+    [Required]
+    public bool ShowAiArt { get; set; } = true;
 }
 
 public enum CdnEdgeKind
