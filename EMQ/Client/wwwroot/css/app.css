@@ -113,10 +113,45 @@ a, .btn-link {
     z-index: 9999;
 }
 
-emq-snow canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
+emq-snow {
+    --snow-rgb: 248 252 255;
+    --slowdown: 1;
+    animation: snow-breeze calc(6s * var(--slowdown)) ease-in-out infinite alternate;
+}
+
+[data-bs-theme="light"] emq-snow {
+    --snow-rgb: 141 162 182;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    emq-snow { --slowdown: 2.85; }
+}
+
+/* Keep both motions on the compositor when the UI thread is busy. */
+emq-snow span {
+    --fall-time: calc(1s * var(--height) / var(--speed) * var(--slowdown));
+    position: absolute;
+    top: 0;
+    background: radial-gradient(closest-side, rgb(var(--snow-rgb)), rgb(var(--snow-rgb) / .85) 25%,
+        rgb(var(--snow-rgb) / .45) 50%, rgb(var(--snow-rgb) / .09) 75%, transparent);
+    animation: snow-fall var(--fall-time) linear infinite,
+               snow-sway calc(var(--period) * var(--slowdown)) ease-in-out infinite alternate;
+    animation-delay: calc(var(--fall-time) * var(--phase));
+}
+
+@keyframes snow-breeze {
+    from { transform: translateX(-18px); }
+    to { transform: translateX(18px); }
+}
+
+@keyframes snow-fall {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(100vh); }
+}
+
+@keyframes snow-sway {
+    from { translate: calc(-1 * var(--sway)); }
+    to { translate: var(--sway); }
 }
 
 .snowflake {
