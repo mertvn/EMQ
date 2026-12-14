@@ -1,17 +1,22 @@
 ﻿@using EMQ.Shared.Core.UI
 @using System.Threading
-<div class="snow-container">
-    @if (_positions.Any())
-    {
+@inject IJSRuntime JS
+
+@if (ShowNaturalSnow)
+{
+    <emq-snow class="snow-container" aria-hidden="true"></emq-snow>
+}
+else if (_positions.Any())
+{
+    <div class="snow-container">
         @for (int i = 0; i < NumberOfSnowflakes; i++)
         {
             <div class="snowflake" style="left: @(_positions[i].X)%; animation-delay: @(_positions[i].Delay)s; animation-duration: @(_positions[i].Duration)s;">
                 ❄
             </div>
         }
-    }
-
-</div>
+    </div>
+}
 
 @code {
 
@@ -19,6 +24,18 @@
     public int NumberOfSnowflakes { get; set; }
 
     private List<(double X, double Delay, double Duration)> _positions = new();
+
+    private bool ShowNaturalSnow => ClientState.Preferences is { ShowSnowflakes: true, ShowAiArt: true };
+    private bool _snowModuleLoaded;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (ShowNaturalSnow && !_snowModuleLoaded)
+        {
+            await JS.InvokeVoidAsync("import", "./Components/Snow.razor.js");
+            _snowModuleLoaded = true;
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {

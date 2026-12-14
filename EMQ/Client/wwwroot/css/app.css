@@ -113,6 +113,12 @@ a, .btn-link {
     z-index: 9999;
 }
 
+emq-snow canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
 .snowflake {
     position: fixed;
     color: var(--bs-body-color);
