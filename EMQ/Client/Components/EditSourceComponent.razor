@@ -491,6 +491,7 @@ else
         }
 
     // todo crop MAL/AniList links
+        value = value.Replace("erogamescape.org", "erogamescape.dyndns.org");
         foreach ((SongSourceLinkType key, Regex regex) in RegexPatterns.SourceLinkRegex)
         {
             if (Source.Links.Any(x => x.Type == key))

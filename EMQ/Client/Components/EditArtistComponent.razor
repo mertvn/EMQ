@@ -528,6 +528,7 @@
             value += '/';
         }
 
+        value = value.Replace("erogamescape.org", "erogamescape.dyndns.org");
         foreach ((SongArtistLinkType key, Regex regex) in RegexPatterns.ArtistLinkRegex)
         {
             // if (Artist.Links.Any(x => x.Type == key))
